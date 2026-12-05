@@ -117,7 +117,7 @@ void handle(uint8_t b, pkt_recv_fn prf) {
 	int code = state_read_packet(b);
 	if (code == 1) {
 		usart2_send(CLIENT_ACK);
-		prf(pr.buf + 8, pr.len);
+		prf(pr.buf + 4, pr.len);
 	} else if (code == 2) {
 		usart2_send(CLIENT_NAK);
 	}
