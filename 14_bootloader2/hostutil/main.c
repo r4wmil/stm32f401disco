@@ -28,10 +28,9 @@ void send_test(uint8_t* d, size_t dsz) {
 	bsw_putu32l(&bsw, hash);
 
 	send_bytes(bsw.buf, bsw.top);
-	//for (int i = 0; i < bsw.top; i++)
-	//	printf("%02X ", buf[i]);
+	//for (int i = 0; i < bsw.top; i++) printf("%02X ", bsw.buf[i]);
 	//printf("\n");
-	free(buf);
+	//free(buf);
 }
 
 #include <pthread.h>
@@ -52,6 +51,18 @@ void* send_file(void* arg) {
 
 	//printf("Sending file: %s\n", argv1);
 
+	// Send size in pages
+	uint32_t pages = 0;
+	while ((bytes_read = fread(buffer, 1, MAX_PAGE_SIZE, file)) > 0) { pages++; }
+
+	printf("pages=%lu\n", pages);
+	uint8_t szbuf[4] = {0};
+	bs_putu32l(szbuf, pages);
+	send_test((char*)szbuf, 4);
+
+	fclose(file);
+
+	file = fopen(argv1, "rb");
 	while ((bytes_read = fread(buffer, 1, MAX_PAGE_SIZE, file)) > 0) {
 		while (1) {
 			bool is_break = 0;

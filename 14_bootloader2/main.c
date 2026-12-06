@@ -126,13 +126,26 @@ void handle(uint8_t b, pkt_recv_fn prf) {
 #define ADDR 0x08008000
 
 void pkt_recv(uint8_t *d, size_t dsz) {
+	static uint32_t curr_page = 0;
+	static uint32_t pages = 0;
+	if (curr_page == 0) {
+		if (dsz != 4) {
+			printf("ERROR. First packet is not pages count.\r\n");
+			return;
+		}
+		//for (int i = 0; i < 4; i++) printf("%02X ", d[i]);
+		//printf("\r\n");
+		pages = bs_getu32l(d);
+	}
+	if (pages == 0) { printf("ERROR!\r\n"); return; }
 	led_on(0);
 	static uint32_t flash_top = 0;
-	printf("flash_top=%lu->", flash_top);
 	flash_top += dsz;
-	printf("%lu\n", flash_top);
 	// TODO: last packet
-	if (0) {
+	curr_page++;
+	printf("page=%lu/%lu\r\n", curr_page, pages);
+	if (curr_page == pages) {
+		printf("Got the last packet!\r\n");
 		free(pr.buf);
 	}
 }
