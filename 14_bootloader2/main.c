@@ -125,9 +125,30 @@ void handle(uint8_t b, pkt_recv_fn prf) {
 
 #define ADDR 0x08008000
 
+uint32_t curr_page = 0;
+uint32_t pages = 0;
+
+void pkt_to_flash(uint8_t *d, size_t dsz) {
+	static size_t curr_sec = 4;
+	static size_t sec_pos = 0;
+	// TODO: error return pkt recv only after flash (?)
+	printf("flashing page.\r\n");
+	if (curr_page * MAX_PAGE_SIZE > (uint32_t)sector[sec_pos]) {
+		curr_sec++;
+		sec_pos = 0;
+	}
+	if (sec_pos == 0) { flash_sector_erase(curr_sec); }
+	flash_wait();
+	flash_begin();
+	for (size_t i = 0; i < MAX_PAGE_SIZE; i++) {
+		sector[curr_sec][sec_pos + i] = d[i];
+	}
+	flash_wait();
+	flash_end();
+	printf("flashing done.\r\n");
+}
+
 void pkt_recv(uint8_t *d, size_t dsz) {
-	static uint32_t curr_page = 0;
-	static uint32_t pages = 0;
 	if (curr_page == 0) {
 		if (dsz != 4) {
 			printf("ERROR. First packet is not pages count.\r\n");
@@ -139,12 +160,11 @@ void pkt_recv(uint8_t *d, size_t dsz) {
 	}
 	if (pages == 0) { printf("ERROR!\r\n"); return; }
 	led_on(0);
-	static uint32_t flash_top = 0;
-	flash_top += dsz;
-	// TODO: last packet
+	pkt_to_flash(d, dsz);
 	curr_page++;
 	printf("page=%lu/%lu\r\n", curr_page, pages);
 	if (curr_page == pages) {
+		//jump_to_app(sector[4]);
 		printf("Got the last packet!\r\n");
 		free(pr.buf);
 	}
