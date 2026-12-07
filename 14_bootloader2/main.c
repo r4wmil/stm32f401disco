@@ -148,6 +148,15 @@ void pkt_to_flash(uint8_t *d, size_t dsz) {
 	printf("flashing done.\r\n");
 }
 
+void jump_to_app(uint32_t addr) {
+	uint32_t sp = *(uint32_t *)addr;
+	uint32_t reset = *(uint32_t *)(addr + 4);
+	__disable_irq();
+	SCB->VTOR = addr;
+	__set_MSP(sp);
+	((void (*)(void))reset)();
+}
+
 void pkt_recv(uint8_t *d, size_t dsz) {
 	if (curr_page == 0) {
 		if (dsz != 4) {
@@ -164,7 +173,7 @@ void pkt_recv(uint8_t *d, size_t dsz) {
 	curr_page++;
 	printf("page=%lu/%lu\r\n", curr_page, pages);
 	if (curr_page == pages) {
-		//jump_to_app(sector[4]);
+		jump_to_app(sector[4]);
 		printf("Got the last packet!\r\n");
 		free(pr.buf);
 	}
