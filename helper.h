@@ -188,9 +188,22 @@ void flash_wait() {
 }
 
 void flash_sector_erase(size_t s) {
-	FLASH->CR &= ~(FLASH_CR_SNB | FLASH_CR_PSIZE);
-	FLASH->CR |= FLASH_CR_SER | (4U << FLASH_CR_SNB_Pos);
+	// EOP - End of OPeration
+	// CR - Control Register, AR - Address Register
+	// SR - Status Register
+	// SER - Sector ERase
+	// SNB - Sector NumBer
+	// PSIZE - Program SIZE
+	//FLASH->CR &= ~(FLASH_CR_SNB | FLASH_CR_PSIZE);
+	FLASH->CR &= ~(FLASH_CR_SNB | FLASH_CR_SER);
+	flash_wait();
+	FLASH->CR |= FLASH_CR_SER | (s << FLASH_CR_SNB_Pos);
 	FLASH->CR |= FLASH_CR_STRT;
+	flash_wait();
+	FLASH->CR &= ~FLASH_CR_SER;
+
+	//FLASH->CR |= FLASH_CR_SER | ((uint32_t)s << FLASH_CR_SNB_Pos);
+	//FLASH->CR |= FLASH_CR_STRT;
 }
 
 #endif
