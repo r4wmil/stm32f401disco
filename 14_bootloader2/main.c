@@ -126,9 +126,9 @@ void handle(uint8_t b, pkt_recv_fn prf) {
 #define ADDR 0x08008000
 
 void pkt_recv(uint8_t *d, size_t dsz) {
-	static uint32_t curr_page = 0;
+	static uint32_t curr_page = -1;
 	static uint32_t pages = 0;
-	if (curr_page == 0) {
+	if (curr_page == -1) {
 		if (dsz != 4) {
 			printf("ERROR. First packet is not pages count.\r\n");
 			return;
@@ -136,6 +136,8 @@ void pkt_recv(uint8_t *d, size_t dsz) {
 		//for (int i = 0; i < 4; i++) printf("%02X ", d[i]);
 		//printf("\r\n");
 		pages = bs_getu32l(d);
+		curr_page = 0;
+		return;
 	}
 	if (pages == 0) { printf("ERROR!\r\n"); return; }
 	led_on(0);
