@@ -86,3 +86,9 @@ enable
 layout src
 # - or ctrl+x a
 ```
+
+### Analyzing binary
+```
+arm-none-eabi-nm --size-sort -S -C out/binary.elf | tail -30
+```
+

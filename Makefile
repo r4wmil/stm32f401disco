@@ -8,6 +8,8 @@ CFLAGS = -mcpu=cortex-m4 -mthumb -specs=nosys.specs -DSTM32F401xC
 CFLAGS += -I. -I/usr/arm-none-eabi/include
 CFLAGS += -I./Drivers/CMSIS/Core/Include -I./Drivers/CMSIS/STM32F4xx/Include
 CFLAGS += -I$(EXAMPLE)
+# for reducing filesize
+CFLAGS += -ffunction-sections -fdata-sections
 
 STARTUP = ./startup_stm32f401xc.s
 
@@ -15,6 +17,8 @@ SRCS = $(EXAMPLE)/main.c
 SRCS += ./system_stm32f4xx.c
 
 LDFLAGS = -T ./STM32F401CCUX_FLASH.ld
+# for reducing filesize
+LDFLAGS += -Wl,--gc-sections
 
 OUT_DIR = out
 ELF = $(OUT_DIR)/binary.elf
